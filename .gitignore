@@ -1,0 +1,9 @@
+# Data må aldrig ligge i det offentlige repository
+*.csv
+solceller-sikkerhedskopi-*.json
+
+# Kun lokalt: noter til Claude Code og lokale indstillinger
+CLAUDE.md
+.claude/
+
+.DS_Store

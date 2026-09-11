@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solceller</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Forside: indtastning af aflæsninger -->
+  <main id="screen-entry">
+    <header class="top">
+      <h1 id="greeting">Goddag</h1>
+      <p class="today">
+        <span class="label">Dags dato</span>
+        <span id="today-text" class="today-value"></span>
+      </p>
+    </header>
+
+    <section class="tiles" aria-label="Overblik">
+      <div class="tile">
+        <span class="label">Seneste indberetning</span>
+        <span id="last-date" class="value">–</span>
+      </div>
+      <div class="tile">
+        <span class="label">Dage siden seneste indberetning</span>
+        <span id="days-since" class="value">–</span>
+      </div>
+      <div class="tile">
+        <span class="label">I år (fra 1. august)</span>
+        <span id="year-total" class="value">–</span>
+        <span id="year-compare" class="sub"></span>
+      </div>
+    </section>
+
+    <!-- Én fast plads til beskeder, så knapperne ikke flytter sig.
+         Viser enten svaret på "Gem" (gemt/fejl) eller en fast besked
+         (advarsel om inverter, påmindelse om sikkerhedskopi). -->
+    <div class="message-slot">
+      <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <form id="entry-form" novalidate>
+      <div class="fields">
+        <label class="field">
+          <span class="field-label">Dato</span>
+          <input id="date" type="date" required>
+        </label>
+        <label class="field">
+          <span class="field-label">Invert 1</span>
+          <input id="inv1" type="text" inputmode="numeric" autocomplete="off" spellcheck="false">
+          <span id="inv1-last" class="hint"></span>
+        </label>
+        <label class="field">
+          <span class="field-label">Invert 2</span>
+          <input id="inv2" type="text" inputmode="numeric" autocomplete="off" spellcheck="false">
+          <span id="inv2-last" class="hint"></span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn-primary btn-save">Gem</button>
+    </form>
+
+    <footer class="bottom">
+      <button type="button" id="open-report" class="btn-secondary">Se rapport</button>
+      <button type="button" id="open-data" class="btn-link">Data og sikkerhedskopi</button>
+    </footer>
+  </main>
+
+  <!-- Rapport: året indtil nu, seneste periode, måneder og hele år -->
+  <main id="screen-report" class="report" hidden>
+    <header class="top">
+      <h1>Rapport</h1>
+      <button type="button" class="btn-primary close-report">Tilbage</button>
+    </header>
+
+    <p id="report-empty" class="data-text" hidden>Der er ikke tal nok til en rapport endnu.</p>
+
+    <div id="report-content" class="report-content">
+      <section class="tiles" aria-label="Året indtil nu">
+        <div class="tile">
+          <span id="kpi-this-label" class="label"></span>
+          <span id="kpi-this" class="value"></span>
+        </div>
+        <div class="tile">
+          <span id="kpi-last-label" class="label"></span>
+          <span id="kpi-last" class="value"></span>
+        </div>
+        <div class="tile">
+          <span class="label">Forskel</span>
+          <span id="kpi-diff" class="value"></span>
+          <span id="kpi-diff-sub" class="sub"></span>
+        </div>
+      </section>
+
+      <section id="card-year" class="card">
+        <h2>I år og sidste år</h2>
+        <p class="card-sub">Samlet produktion fra 1. august</p>
+        <div id="legend-year" class="legend"></div>
+        <div id="chart-year" class="chart"></div>
+        <details>
+          <summary>Vis tallene</summary>
+          <div id="table-year" class="table-wrap"></div>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>Seneste periode</h2>
+        <p id="period-sub" class="card-sub"></p>
+        <div class="tiles tiles-two">
+          <div class="tile">
+            <span class="label">I perioden</span>
+            <span id="period-this" class="value"></span>
+            <span id="period-this-sub" class="sub"></span>
+          </div>
+          <div class="tile">
+            <span id="period-last-label" class="label"></span>
+            <span id="period-last" class="value"></span>
+            <span id="period-last-sub" class="sub"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Måned for måned</h2>
+        <p class="card-sub">Produktion i hver måned</p>
+        <div id="legend-month" class="legend"></div>
+        <div id="chart-month" class="chart"></div>
+        <p id="month-note" class="chart-note"></p>
+        <details>
+          <summary>Vis tallene</summary>
+          <div id="table-month" class="table-wrap"></div>
+        </details>
+      </section>
+
+      <section id="card-totals" class="card">
+        <h2>Hele år</h2>
+        <p class="card-sub">Produktion i kWh. Året går fra 1. august til 31. juli. Kun hele år er med.</p>
+        <div id="chart-totals" class="chart"></div>
+        <details>
+          <summary>Vis tallene</summary>
+          <div id="table-totals" class="table-wrap"></div>
+        </details>
+      </section>
+    </div>
+
+    <footer class="bottom">
+      <button type="button" class="btn-primary close-report">Tilbage</button>
+    </footer>
+  </main>
+
+  <!-- Data-side: sikkerhedskopi, import og sletning -->
+  <main id="screen-data" hidden>
+    <header class="top">
+      <h1>Data og sikkerhedskopi</h1>
+    </header>
+
+    <p id="data-summary" class="data-text"></p>
+    <p id="backup-status" class="data-text"></p>
+
+    <div id="data-message" class="message" role="status" aria-live="polite" hidden></div>
+
+    <div class="actions">
+      <button type="button" id="backup-save" class="btn-secondary">Gem sikkerhedskopi</button>
+      <button type="button" id="backup-load" class="btn-secondary">Indlæs sikkerhedskopi</button>
+      <button type="button" id="csv-load" class="btn-secondary">Indlæs regneark (CSV)</button>
+      <button type="button" id="delete-last" class="btn-secondary btn-danger">Slet seneste indberetning</button>
+    </div>
+
+    <input id="backup-file" type="file" accept=".json,application/json" hidden>
+    <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
+
+    <footer class="bottom">
+      <button type="button" id="close-data" class="btn-primary">Tilbage</button>
+    </footer>
+  </main>
+
+  <!-- Stor bekræftelsesboks ("Er tallene rigtige?") -->
+  <dialog id="confirm">
+    <p id="confirm-text"></p>
+    <div class="dialog-buttons">
+      <button type="button" id="confirm-no" class="btn-secondary">Nej</button>
+      <button type="button" id="confirm-yes" class="btn-primary">Ja</button>
+    </div>
+  </dialog>
+
+  <script src="js/calc.js"></script>
+  <script src="js/format.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/import-csv.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
