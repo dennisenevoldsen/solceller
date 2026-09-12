@@ -36,7 +36,7 @@ const DataStore = (() => {
     }
   }
 
-  // Filindhold med én indberetning pr. linje, så filen er nem at læse
+  // Filindhold med én indtastning pr. linje, så filen er nem at læse
   function backupText(entries, todayIso) {
     const lines = entries.map((e) => '  ' + JSON.stringify({ date: e.date, inv1: e.inv1, inv2: e.inv2 }));
     return `{"app": "Solceller", "version": 1, "created": "${todayIso}", "entries": [\n${lines.join(',\n')}\n]}\n`;

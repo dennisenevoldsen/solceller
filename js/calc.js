@@ -1,9 +1,9 @@
 // calc.js — alle beregninger ud fra Dato, Invert 1 og Invert 2.
 //
-// En indberetning ser sådan ud:  { date: "2026-09-01", inv1: 49568, inv2: 51800 }
+// En indtastning ser sådan ud:  { date: "2026-09-01", inv1: 49568, inv2: 51800 }
 // Invert 1 og 2 er målerstande i kWh, som kun stiger. Alt andet regnes ud.
 // Datoer er altid tekst "ÅÅÅÅ-MM-DD", så der ikke opstår tidszone-fejl.
-// Listen af indberetninger er altid sorteret med ældste først.
+// Listen af indtastninger er altid sorteret med ældste først.
 
 const Calc = (() => {
   'use strict';
@@ -81,7 +81,7 @@ const Calc = (() => {
   }
 
   // Anslået samlet målerstand (Invert 1 + 2) på en dato.
-  // Ligger datoen mellem to indberetninger, fordeles produktionen jævnt
+  // Ligger datoen mellem to indtastninger, fordeles produktionen jævnt
   // over dagene. Giver null, hvis datoen ligger uden for de data vi har.
   function totalOn(entries, date) {
     for (let i = 0; i < entries.length; i++) {
@@ -106,7 +106,7 @@ const Calc = (() => {
     return Math.round(end - start);
   }
 
-  // Produktion fra en indberetning til den næste
+  // Produktion fra en indtastning til den næste
   function period(previous, current) {
     const days = daysBetween(previous.date, current.date);
     const kwh = total(current) - total(previous);
@@ -120,7 +120,7 @@ const Calc = (() => {
     const last = entries[entries.length - 1];
     const cutoff = addDays(last.date, -IMBALANCE_DAYS);
 
-    // Start ved den seneste indberetning, der er mindst 30 dage gammel
+    // Start ved den seneste indtastning, der er mindst 30 dage gammel
     let start = null;
     for (let i = entries.length - 2; i >= 0; i--) {
       if (entries[i].date <= cutoff) {
@@ -154,7 +154,7 @@ const Calc = (() => {
 
   // Produktion dag for dag i et rapporteringsår, lagt sammen fra 1. august.
   // Giver en liste med ét tal pr. dag (index 0 = 1. august). Dage efter
-  // seneste indberetning er null. Giver null, hvis årets nulpunkt mangler.
+  // seneste indtastning er null. Giver null, hvis årets nulpunkt mangler.
   function cumulativeByDay(entries, year) {
     const start = totalOn(entries, year + '-07-31');
     if (start === null) return null;
@@ -211,7 +211,7 @@ const Calc = (() => {
     return totals;
   }
 
-  // Seneste periode (mellem de to seneste indberetninger) sammenlignet med
+  // Seneste periode (mellem de to seneste indtastninger) sammenlignet med
   // de samme datoer et år før. lastYear er null, hvis der mangler data.
   function latestPeriodComparison(entries) {
     if (entries.length < 2) return null;
@@ -232,10 +232,10 @@ const Calc = (() => {
 
   // --- Kontrol af tal -----------------------------------------------------
 
-  // Tjekker en ny indberetning, før den gemmes.
+  // Tjekker en ny indtastning, før den gemmes.
   //   errors:   noget der skal rettes, før der kan gemmes
   //   warnings: noget brugeren skal bekræfte
-  //   previous: indberetningen lige før (til "siden sidst")
+  //   previous: indtastningen lige før (til "siden sidst")
   function checkEntry(entries, entry, todayIso) {
     const errors = [];
     const warnings = [];
@@ -269,7 +269,7 @@ const Calc = (() => {
     return { errors, warnings, previous };
   }
 
-  // Ny liste med indberetningen tilføjet. En eksisterende på samme dato erstattes.
+  // Ny liste med indtastningen tilføjet. En eksisterende på samme dato erstattes.
   function withEntry(entries, entry) {
     return sortEntries(entries.filter((e) => e.date !== entry.date).concat([entry]));
   }

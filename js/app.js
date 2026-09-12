@@ -190,7 +190,7 @@
       return `${fieldName(error.field)} kan ikke være mindre end sidst. ` +
         `Den ${formatDate(other.date)} var tallet ${formatNumber(other[error.field])}. Tjek tallet.`;
     }
-    // 'higher': datoen ligger før en senere indberetning med et mindre tal
+    // 'higher': datoen ligger før en senere indtastning med et mindre tal
     return `${fieldName(error.field)} kan ikke være større end den ${formatDate(other.date)}, ` +
       `hvor tallet var ${formatNumber(other[error.field])}. Tjek tallet og datoen.`;
   }
@@ -296,7 +296,7 @@
       $('data-summary').textContent = 'Der er ingen tal endnu.';
     } else {
       $('data-summary').textContent =
-        `${formatNumber(entries.length)} indberetninger fra ${formatDate(entries[0].date)} ` +
+        `${formatNumber(entries.length)} indtastninger fra ${formatDate(entries[0].date)} ` +
         `til ${formatDate(entries[entries.length - 1].date)}.`;
     }
 
@@ -324,7 +324,7 @@
     show('success', `Sikkerhedskopien er gemt som filen »${fileName}«.`);
   }
 
-  // Beskrivelse af fejl i en fil med mange indberetninger
+  // Beskrivelse af fejl i en fil med mange indtastninger
   function problemsText(problems) {
     const dates = problems.slice(0, 3).map((p) => p.entry.date).join(', ');
     return `Filen kan ikke indlæses: ${problems.length} rækker har fejl (fx ${dates}). Ingen data er ændret.`;
@@ -334,7 +334,7 @@
   async function replaceAll(entries, question, changedSinceBackup) {
     let text = question;
     if (data.entries.length > 0) {
-      text += ` De nuværende ${formatNumber(data.entries.length)} indberetninger bliver erstattet.`;
+      text += ` De nuværende ${formatNumber(data.entries.length)} indtastninger bliver erstattet.`;
     }
     if (!(await confirmBig(text, 'Ja, indlæs', 'Nej'))) return false;
 
@@ -351,7 +351,7 @@
   }
 
   const describeRange = (entries) =>
-    `${formatNumber(entries.length)} indberetninger fra ${formatDate(entries[0].date)} til ${formatDate(entries[entries.length - 1].date)}`;
+    `${formatNumber(entries.length)} indtastninger fra ${formatDate(entries[0].date)} til ${formatDate(entries[entries.length - 1].date)}`;
 
   async function onBackupFile() {
     const file = $('backup-file').files[0];

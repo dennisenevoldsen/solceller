@@ -49,7 +49,7 @@ test('et år før — 29. februar bliver 28. februar', () => {
 
 const sample = [e('2025-07-31', 100, 100), e('2025-08-10', 150, 150), e('2025-08-30', 250, 250)];
 
-test('målerstand mellem to indberetninger fordeles jævnt', () => {
+test('målerstand mellem to indtastninger fordeles jævnt', () => {
   assert.equal(Calc.totalOn(sample, '2025-08-20'), 400);
   assert.equal(Calc.totalOn(sample, '2025-07-01'), null);
 });
@@ -121,7 +121,7 @@ if (fs.existsSync(csvPath)) {
   const r = CsvImport.parse(fs.readFileSync(csvPath, 'utf8'));
   const list = r.entries;
 
-  test('rigtige data: 806 indberetninger til 15.08.2026, 4 rettelser, ingen fejl', () => {
+  test('rigtige data: 806 indtastninger til 15.08.2026, 4 rettelser, ingen fejl', () => {
     assert.equal(list.length, 806);
     assert.equal(list[list.length - 1].date, '2026-08-15');
     assert.equal(r.afterLastDate, 2);
