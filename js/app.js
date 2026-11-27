@@ -16,6 +16,38 @@
 
   const $ = (id) => document.getElementById(id);
 
+  // --- Gammel side? -------------------------------------------------------
+  // Dock-appen kan ved opstart vise en gammel gemt udgave af index.html,
+  // selvom scripts som denne fil hentes friske. Passer de ikke sammen,
+  // genindlæses siden én gang (det henter altid en frisk index.html).
+  // Ret PAGE_VERSION her og <meta name="page-version"> i index.html,
+  // hver gang index.html ændres. tests/run-tests.js tjekker, at de er ens.
+  const PAGE_VERSION = '2026-11-27';
+  const RELOAD_KEY = 'solceller-genindlaest';
+
+  function pageIsOutdated() {
+    const meta = document.querySelector('meta[name="page-version"]');
+    return !meta || meta.content !== PAGE_VERSION;
+  }
+
+  // Højst én genindlæsning i minuttet, så den aldrig kan køre i ring
+  // (fx uden internet, hvor den gamle side kommer igen).
+  function mayReload() {
+    try {
+      const last = Number(sessionStorage.getItem(RELOAD_KEY) || 0);
+      if (Date.now() - last < 60 * 1000) return false;
+      sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  if (pageIsOutdated() && mayReload()) {
+    location.reload();
+    return;
+  }
+
   // --- Danske formater (se format.js) -------------------------------------
 
   const formatDate = Format.date;

@@ -172,6 +172,17 @@ test('julehilsen skifter andre dage, og almindelig hilsen er stadig med', () => 
   assert.equal(Christmas.greeting(d(2027, 7, 1), last), null); // uden for juletiden
 });
 
+// --- Sideversion ----------------------------------------------------------------
+
+test('index.html og app.js har samme sideversion', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const js = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+  const inHtml = html.match(/<meta name="page-version" content="([^"]+)">/);
+  const inJs = js.match(/const PAGE_VERSION = '([^']+)';/);
+  assert.ok(inHtml && inJs, 'sideversionen skal stå i både index.html og js/app.js');
+  assert.equal(inHtml[1], inJs[1]);
+});
+
 const csvPath = path.join(root, 'Solcelle-data.csv');
 if (fs.existsSync(csvPath)) {
   const r = CsvImport.parse(fs.readFileSync(csvPath, 'utf8'));
