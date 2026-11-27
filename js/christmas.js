@@ -2,7 +2,8 @@
 //
 // Hver gang appen åbnes, vises tilfældigt ét af tre: et juletræ med
 // blinkende lys, en nisse der vinker, eller en adventskrans.
-// Pynten vises kun fra 15. november til og med 6. januar og forsvinder
+// Hilsenen kan også blive en julehilsen ("Glædelig 1. advent", "God romjul" …).
+// Alt vises kun fra 15. november til og med 6. januar og forsvinder
 // derefter af sig selv. Adventskransen tænder ét lys mere hver adventssøndag.
 // Datoerne regnes ud hvert år, så der er intet at vedligeholde.
 
@@ -37,6 +38,50 @@ const Christmas = (() => {
     if (date < start) return 0;
     const weeks = Math.floor((date - start) / (7 * DAY_MS)) + 1;
     return Math.min(4, weeks);
+  }
+
+  // 1–4 hvis datoen er en søndag i advent, ellers 0.
+  function adventSunday(date) {
+    const first = firstAdvent(date.getFullYear());
+    for (let n = 1; n <= 4; n++) {
+      const sunday = new Date(first.getFullYear(), first.getMonth(), first.getDate() + 7 * (n - 1));
+      if (sunday.getMonth() === date.getMonth() && sunday.getDate() === date.getDate()) return n;
+    }
+    return 0;
+  }
+
+  // --- Julehilsen i stedet for "Goddag" ------------------------------------
+  // Bestemte dage har altid deres egen hilsen. Andre dage vælges der
+  // tilfældigt, og null betyder den almindelige hilsen (Godmorgen/Goddag/Godaften).
+  // Hold hilsnerne korte, så "…, Flemming" kan stå på én linje.
+
+  function greeting(date, random = Math.random) {
+    if (!isSeason(date)) return null;
+
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const day = date.getDate();
+
+    // Faste dage
+    if (month === 0 && day === 1) return 'Godt nytår';
+    if (month === 11 && day >= 24 && day <= 26) return 'Glædelig jul';
+    if (month === 11 && day === 31) return 'Godt nytår';
+    const sunday = adventSunday(date);
+    if (sunday) return `Glædelig ${sunday}. advent`;
+    if (month === 11 && day === 23) return 'God lillejuleaften';
+
+    // Andre dage: skifter fra gang til gang
+    let options;
+    if (month === 0) {
+      options = [null, 'Godt nytår'];
+    } else if (month === 11 && day >= 27) {
+      options = [null, 'God romjul'];
+    } else {
+      const daysLeft = Math.round((new Date(year, 11, 24) - new Date(year, month, day)) / DAY_MS);
+      options = [null, 'Snart er det jul', `${daysLeft} dage til jul`];
+      if (litCandles(date) > 0) options.push('God adventstid', 'God juletid');
+    }
+    return options[Math.floor(random() * options.length)];
   }
 
   // --- De tre figurer (tegnet som SVG, ingen billedfiler) -----------------
@@ -118,6 +163,7 @@ const Christmas = (() => {
     isSeason,
     firstAdvent,
     litCandles,
+    greeting,
     render,
   };
 })();

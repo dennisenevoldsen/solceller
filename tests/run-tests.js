@@ -148,6 +148,30 @@ test('julepynt vises fra 15. november til og med 6. januar', () => {
   assert.equal(Christmas.isSeason(d(2027, 7, 1)), false);
 });
 
+const first = () => 0;     // vælger den første mulighed (almindelig hilsen)
+const last = () => 0.999;  // vælger den sidste mulighed
+
+test('julehilsen på faste dage', () => {
+  assert.equal(Christmas.greeting(d(2026, 11, 29), last), 'Glædelig 1. advent');
+  assert.equal(Christmas.greeting(d(2026, 12, 20), last), 'Glædelig 4. advent');
+  assert.equal(Christmas.greeting(d(2026, 12, 23), last), 'God lillejuleaften');
+  assert.equal(Christmas.greeting(d(2026, 12, 24), last), 'Glædelig jul');
+  assert.equal(Christmas.greeting(d(2026, 12, 26), last), 'Glædelig jul');
+  assert.equal(Christmas.greeting(d(2026, 12, 31), last), 'Godt nytår');
+  assert.equal(Christmas.greeting(d(2027, 1, 1), last), 'Godt nytår');
+  assert.equal(Christmas.greeting(d(2029, 12, 23), last), 'Glædelig 4. advent'); // 4. advent på lillejuleaften
+});
+
+test('julehilsen skifter andre dage, og almindelig hilsen er stadig med', () => {
+  assert.equal(Christmas.greeting(d(2026, 12, 10), first), null);
+  assert.equal(Christmas.greeting(d(2026, 12, 10), () => 0.5), '14 dage til jul');
+  assert.equal(Christmas.greeting(d(2026, 11, 27), last), '27 dage til jul'); // før 1. advent
+  assert.equal(Christmas.greeting(d(2026, 12, 10), last), 'God juletid');
+  assert.equal(Christmas.greeting(d(2026, 12, 27), last), 'God romjul'); // søndag, men ikke advent
+  assert.equal(Christmas.greeting(d(2027, 1, 4), last), 'Godt nytår');
+  assert.equal(Christmas.greeting(d(2027, 7, 1), last), null); // uden for juletiden
+});
+
 const csvPath = path.join(root, 'Solcelle-data.csv');
 if (fs.existsSync(csvPath)) {
   const r = CsvImport.parse(fs.readFileSync(csvPath, 'utf8'));

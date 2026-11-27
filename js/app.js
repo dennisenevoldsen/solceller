@@ -33,6 +33,14 @@
     return 'Godaften';
   }
 
+  // I juletiden kan hilsenen være en julehilsen (se christmas.js).
+  // Den vælges én gang, når appen åbnes. null = den almindelige hilsen.
+  const christmasGreeting = Christmas.greeting(new Date());
+
+  function greetingText() {
+    return `${christmasGreeting || greeting(new Date().getHours())}, ${NAME}`;
+  }
+
   // Tekst fra et indtastningsfelt → helt tal. "49.568" og "49 568" er også ok.
   function parseReading(text) {
     const clean = text.replace(/[\s.]/g, '');
@@ -125,7 +133,7 @@
     const todayIso = Calc.today();
     const last = entries[entries.length - 1];
 
-    $('greeting').textContent = `${greeting(new Date().getHours())}, ${NAME}`;
+    $('greeting').textContent = greetingText();
     $('today-text').textContent = formatWeekday(todayIso);
     $('date').max = todayIso;
 
@@ -427,7 +435,7 @@
     try {
       data = DataStore.load();
     } catch (err) {
-      $('greeting').textContent = `${greeting(new Date().getHours())}, ${NAME}`;
+      $('greeting').textContent = greetingText();
       showIn($('message'), 'error', 'De gemte tal kunne ikke læses. Ring til Dennis, før du skriver nye tal ind.');
       $('entry-form').hidden = true;
       $('open-data').hidden = true;
