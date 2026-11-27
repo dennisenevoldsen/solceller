@@ -422,6 +422,8 @@
   // --- Opstart ------------------------------------------------------------
 
   function start() {
+    Christmas.render($('christmas'));
+
     try {
       data = DataStore.load();
     } catch (err) {

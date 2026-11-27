@@ -10,10 +10,10 @@ const vm = require('node:vm');
 // Indlæs app-filerne på samme måde som browseren gør
 const root = path.join(__dirname, '..');
 const context = vm.createContext({ console });
-for (const file of ['js/calc.js', 'js/import-csv.js']) {
+for (const file of ['js/calc.js', 'js/import-csv.js', 'js/christmas.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context, { filename: file });
 }
-const { Calc, CsvImport } = vm.runInContext('({ Calc, CsvImport })', context);
+const { Calc, CsvImport, Christmas } = vm.runInContext('({ Calc, CsvImport, Christmas })', context);
 
 let failed = 0;
 function test(name, fn) {
@@ -114,6 +114,38 @@ test('CSV med danske formater og tomme rækker', () => {
   assert.equal(r.entries.length, 2);
   assert.equal(r.skipped, 2);
   assert.equal(JSON.stringify(r.entries[1]), JSON.stringify(e('2025-08-01', 120, 121)));
+});
+
+// --- Julepynt -----------------------------------------------------------------
+
+const d = (y, m, day) => new Date(y, m - 1, day); // m: 1 = januar
+const iso = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-` +
+  String(date.getDate()).padStart(2, '0');
+
+test('1. søndag i advent, også når 24. december er en søndag', () => {
+  assert.equal(iso(Christmas.firstAdvent(2022)), '2022-11-27');
+  assert.equal(iso(Christmas.firstAdvent(2026)), '2026-11-29');
+  assert.equal(iso(Christmas.firstAdvent(2027)), '2027-11-28');
+  assert.equal(iso(Christmas.firstAdvent(2028)), '2028-12-03'); // 24.12.2028 er en søndag
+});
+
+test('adventskransen tænder ét lys mere hver søndag', () => {
+  assert.equal(Christmas.litCandles(d(2026, 11, 28)), 0);
+  assert.equal(Christmas.litCandles(d(2026, 11, 29)), 1);
+  assert.equal(Christmas.litCandles(d(2026, 12, 5)), 1);
+  assert.equal(Christmas.litCandles(d(2026, 12, 6)), 2);
+  assert.equal(Christmas.litCandles(d(2026, 12, 13)), 3);
+  assert.equal(Christmas.litCandles(d(2026, 12, 20)), 4);
+  assert.equal(Christmas.litCandles(d(2027, 1, 3)), 4); // januar hører til julen før
+});
+
+test('julepynt vises fra 15. november til og med 6. januar', () => {
+  assert.equal(Christmas.isSeason(d(2026, 11, 14)), false);
+  assert.equal(Christmas.isSeason(d(2026, 11, 15)), true);
+  assert.equal(Christmas.isSeason(d(2026, 12, 31)), true);
+  assert.equal(Christmas.isSeason(d(2027, 1, 6)), true);
+  assert.equal(Christmas.isSeason(d(2027, 1, 7)), false);
+  assert.equal(Christmas.isSeason(d(2027, 7, 1)), false);
 });
 
 const csvPath = path.join(root, 'Solcelle-data.csv');

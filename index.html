@@ -14,7 +14,11 @@
   <!-- Forside: indtastning af aflæsninger -->
   <main id="screen-entry">
     <header class="top">
-      <h1 id="greeting">Goddag</h1>
+      <div class="greeting-row">
+        <h1 id="greeting">Goddag</h1>
+        <!-- Julepynt: vises kun i juletiden (se js/christmas.js) -->
+        <span id="christmas" class="christmas" hidden></span>
+      </div>
       <p class="today">
         <span class="label">Dags dato</span>
         <span id="today-text" class="today-value"></span>
@@ -194,6 +198,7 @@
   <script src="js/import-csv.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/report.js"></script>
+  <script src="js/christmas.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

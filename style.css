@@ -81,6 +81,61 @@ h1 {
   font-weight: 700;
 }
 
+/* --- Julepynt ved hilsenen (vises kun i juletiden, se js/christmas.js) -- */
+
+.greeting-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.christmas svg {
+  display: block;
+  height: 3.4rem;
+  width: 2.83rem;
+  margin-block: -0.2rem; /* fylder ikke mere i højden end overskriften */
+}
+
+/* Lysene blinker langsomt og blødt — ingen hurtige glimt */
+.xmas-light {
+  animation: xmas-blink 3s ease-in-out infinite;
+}
+
+@keyframes xmas-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.xmas-arm {
+  transform-box: view-box;
+  transform-origin: 70px 92px;
+  animation: xmas-wave 1.8s ease-in-out infinite;
+}
+
+@keyframes xmas-wave {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(22deg); }
+}
+
+.xmas-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: xmas-flicker 2.2s ease-in-out infinite;
+}
+
+@keyframes xmas-flicker {
+  0%, 100% { transform: scaleY(1); }
+  35% { transform: scaleY(1.12) translateX(-0.4px); }
+  70% { transform: scaleY(0.94) translateX(0.4px); }
+}
+
+/* Er "Reducér bevægelse" slået til på Mac'en, står pynten stille */
+@media (prefers-reduced-motion: reduce) {
+  .xmas-light, .xmas-arm, .xmas-flame {
+    animation: none;
+  }
+}
+
 /* --- Overblik ---------------------------------------------------------- */
 
 .tiles {
