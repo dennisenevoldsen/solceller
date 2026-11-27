@@ -35,7 +35,14 @@
 
   // I juletiden kan hilsenen være en julehilsen (se christmas.js).
   // Den vælges én gang, når appen åbnes. null = den almindelige hilsen.
-  const christmasGreeting = Christmas.greeting(new Date());
+  // Julepynten må aldrig kunne stoppe appen (fx hvis browseren har en gammel
+  // udgave af christmas.js), så går noget galt, bruges den almindelige hilsen.
+  let christmasGreeting = null;
+  try {
+    christmasGreeting = Christmas.greeting(new Date());
+  } catch (err) {
+    christmasGreeting = null;
+  }
 
   function greetingText() {
     return `${christmasGreeting || greeting(new Date().getHours())}, ${NAME}`;
@@ -430,7 +437,11 @@
   // --- Opstart ------------------------------------------------------------
 
   function start() {
-    Christmas.render($('christmas'));
+    try {
+      Christmas.render($('christmas'));
+    } catch (err) {
+      // Ingen julepynt — resten af appen kører videre
+    }
 
     try {
       data = DataStore.load();
